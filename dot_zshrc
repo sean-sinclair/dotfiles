@@ -1,0 +1,80 @@
+{{ if eq .chezmoi.os "darwin" -}}
+# ── Homebrew (must come first so all tools below are on PATH) ──
+export PATH=/opt/homebrew/bin:$PATH
+{{ end -}}
+
+
+### Aliases
+alias py=python3
+alias pip='py -m pip'
+
+alias ls='eza -l --sort Extension'
+alias lg=lazygit
+alias venv='source .venv/bin/activate'
+alias tmuxa='tmux attach -t main || tmux new -s main'
+
+### Completions
+autoload -Uz compinit && compinit
+command -v gh &>/dev/null && eval "$(gh completion -s zsh)"
+
+### Prompt 
+eval "$(starship init zsh)"
+
+### FZF
+eval "$(fzf --zsh)"
+
+################################################################################
+### TOOLS
+################################################################################
+
+# ── Shell enhancements ──
+{{ if eq .chezmoi.os "darwin" -}}
+source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+{{ else if eq .chezmoi.os "linux" -}}
+source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+{{ end -}}
+command -v fzf &>/dev/null && eval "$(fzf --zsh)"
+
+# Initialize zoxide (smart cd replacement)
+if command -v zoxide >/dev/null 2>&1; then
+  eval "$(zoxide init zsh)"
+
+  # Kill zinit's alias at *runtime*
+  unalias zi 2>/dev/null
+
+  # Define zi() while *bypassing* alias expansion at parse time
+  \zi() { __zoxide_zi "$@"; }
+fi
+
+{{ if eq .chezmoi.os "darwin" -}}
+
+# macOS
+export EDITOR=nvim
+
+### 1Password CLI plugins
+source "$HOME/.config/op/plugins.sh"
+
+### 1Password SSH agent
+export SSH_AUTH_SOCK="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+
+# ── Auto-update chezmoi dotfiles (at most once per day) ──
+() {
+  local stamp="$HOME/.cache/chezmoi-last-update"
+  if [[ -f "$stamp" ]]; then
+    local now=$(date +%s)
+    local then
+    {{ if eq .chezmoi.os "darwin" -}}
+    then=$(date -r "$stamp" +%s)
+    {{ else -}}
+    then=$(stat -c %Y "$stamp")
+    {{ end -}}
+    (( now - then < 86400 )) && return
+  fi
+  touch "$stamp"
+  echo "chezmoi: checking for updates..."
+  chezmoi update --no-tty
+}
+
+{{ end -}}

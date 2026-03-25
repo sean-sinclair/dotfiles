@@ -1,0 +1,27 @@
+# Mouse
+mouse-hide-while-typing = true
+
+# Selection
+selection-foreground = #d8dee9
+selection-background = #4c566a
+
+# Theme
+theme = "Catppuccin Macchiato"
+font-family = "JetBrains Mono"
+font-synthetic-style = false
+font-size = 16
+
+# Window
+window-height = 45
+window-width = 180
+
+# Cursor
+cursor-style = bar
+cursor-style-blink = true
+shell-integration-features = no-cursor
+
+# Misc
+confirm-close-surface = true
+macos-option-as-alt = false
+clipboard-paste-protection = false
+clipboard-paste-bracketed-safe = true
